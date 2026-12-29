@@ -29,6 +29,12 @@ DAY = dt.timedelta(days=1)
 SEASON_MIN_RUN = 4  # Consecutive days that mark a title as a season.
 SEASON_MAX_GAP = DAY * 5  # Bridges weekends and holidays within a season.
 
+# Clearer names for titles that don't say what to put out.
+LABELS = {
+    "Fibers": "Fibers (paper, cardboard)",
+    "Commingled": "Commingled (plastic, glass, metal)",
+}
+
 ABBREVIATIONS = {
     "street": "st", "avenue": "ave", "road": "rd", "drive": "dr", "lane": "ln",
     "boulevard": "blvd", "court": "ct", "place": "pl", "terrace": "ter",
@@ -148,6 +154,7 @@ def fetch_pickups(zone, start, include_events=False):
                     if kind.get("defaultType") == "EVENT" and not include_events:
                         continue
                     title = kind["title"].strip()
+                    title = LABELS.get(title, title)
                     pickups.setdefault(date, {})[title] = item["status"] == "is_change"
     if not pickups:
         sys.exit("No upcoming pickups found.")
