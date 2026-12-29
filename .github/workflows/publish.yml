@@ -1,0 +1,49 @@
+name: Publish calendar
+
+on:
+  schedule:
+    - cron: "17 9 1 * *" # Monthly
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: python3 -m unittest
+
+      - name: Export calendar
+        run: python3 waste_calendar.py export --output public/waste-calendar.ics
+        env:
+          RECYCLE_COACH_REGION: ${{ secrets.RECYCLE_COACH_REGION }}
+          RECYCLE_COACH_PROJECT_ID: ${{ secrets.RECYCLE_COACH_PROJECT_ID }}
+          RECYCLE_COACH_DISTRICT_ID: ${{ secrets.RECYCLE_COACH_DISTRICT_ID }}
+          RECYCLE_COACH_ZONE_ID: ${{ secrets.RECYCLE_COACH_ZONE_ID }}
+
+      # Also keeps the schedule alive: GitHub disables it after 60 days without commits.
+      - name: Commit calendar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public
+          git commit -m "Refresh calendar"
+          git push
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+      - id: deploy
+        uses: actions/deploy-pages@v5

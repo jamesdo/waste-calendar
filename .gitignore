@@ -1,0 +1,4 @@
+__pycache__/
+.env
+# Local exports; the published feed lives in public/.
+/*.ics
